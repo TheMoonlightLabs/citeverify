@@ -1,0 +1,32 @@
+{
+  "name": "citeverify",
+  "version": "0.1.0",
+  "description": "Zero-dependency scientific citation verifier using Crossref, OpenAlex, and Europe PMC.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "citeverify": "./bin/citeverify.mjs"
+  },
+  "exports": {
+    ".": "./src/verifier.mjs",
+    "./parser": "./src/parser.mjs",
+    "./clients": "./src/clients.mjs",
+    "./verifier": "./src/verifier.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "citations",
+    "bibtex",
+    "doi",
+    "crossref",
+    "openalex",
+    "europepmc",
+    "retraction",
+    "academic-integrity"
+  ]
+}
