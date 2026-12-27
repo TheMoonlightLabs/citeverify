@@ -1,7 +1,8 @@
 # CiteVerify Quickstart & Academic Lab Guide
 
-> **Zero-Signup, Verifiable BibTeX/DOI/arXiv Citation & Retraction Inspector**  
-> Backed by live Open-Science APIs: **Crossref**, **OpenAlex**, and **Europe PMC**.
+> **Zero-Signup, Cryptographically Verifiable BibTeX/DOI/arXiv Citation & Retraction Inspector**  
+> Backed by live Open-Science APIs: **Crossref**, **OpenAlex**, and **Europe PMC**.  
+> Now featuring **1-line GitHub Actions CI Gate** & **SARIF 2.1.0 Code Scanning**!
 
 ---
 
@@ -23,9 +24,11 @@ Visit the live client-side explorer on GitHub Pages:
 2. **Instant Multi-Registry Verification**: Queries Crossref, OpenAlex, and Europe PMC in parallel.
 3. **Retraction & Status Badges**:
    - 🟢 **VERIFIED**: Found across registries with matching title and authors.
-   - 🔴 **RETRACTED**: Retraction notice or expression of concern detected.
-   - ⚠️ **UNVERIFIED / HALLUCINATED**: Identifier not found in public indexes.
-4. **Export Clean BibTeX & Verification Receipts**: Download clean BibTeX entries with cryptographic SHA-256 validation receipts.
+   - 🔴 **RETRACTED**: Retraction notice or expression of concern detected (CV001).
+   - ⚠️ **HALLUCINATED**: Identifier not found in public indexes (CV002).
+   - 🟡 **METADATA MISMATCH**: Title or year differs from upstream index (CV003).
+   - ⚪ **UNVERIFIABLE**: Upstream registries temporarily unreachable (CV004).
+4. **Export Clean BibTeX & Verification Receipts**: Download clean BibTeX entries with cryptographic validation receipts.
 
 ---
 
@@ -39,18 +42,48 @@ git clone https://github.com/TheMoonlightLabs/citeverify.git
 cd citeverify
 
 # Run test suite
-node --test test/citeverify.test.mjs
+npm test
 
-# Verify a single DOI
-node src/cli.mjs verify "10.1038/s41586-020-2649-2"
+# Verify a BibTeX file and output SARIF 2.1.0 for GitHub Code Scanning
+node bin/citeverify.mjs ./references.bib --sarif --strict
 
-# Inspect a BibTeX file for retracted or hallucinated citations
-node src/cli.mjs scan ./manuscript.bib --format=sarif --output=citations.sarif.json
+# Output clean Markdown table report
+node bin/citeverify.mjs ./references.bib --md
 ```
 
 ---
 
-## 4. Sample Test Fixtures
+## 4. 1-Line GitHub Action CI Workflow
+
+Protect your lab's preprint repositories and LaTeX/Overleaf manuscripts from citing retracted or fabricated literature. Add `.github/workflows/citeverify.yml`:
+
+```yaml
+name: Verify Citations
+on: [push, pull_request]
+
+jobs:
+  citation-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: CiteVerify Gate
+        uses: TheMoonlightLabs/citeverify@master
+        with:
+          file: './references.bib'
+          strict: 'true'
+          sarif-output: 'citeverify.sarif.json'
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'citeverify.sarif.json'
+```
+
+---
+
+## 5. Sample Test Fixtures
 
 Test your parser with standard validation fixtures:
 
@@ -76,7 +109,7 @@ Test your parser with standard validation fixtures:
   year = {2020}
 }
 ```
-*Expected Status*: `RETRACTED (Notice Issued: 2020-06-05)`
+*Expected Status*: `RETRACTED (CV001: Error)`
 
 ### C. Hallucinated LLM Fabrication
 ```bibtex
@@ -88,25 +121,4 @@ Test your parser with standard validation fixtures:
   year = {2024}
 }
 ```
-*Expected Status*: `UNVERIFIED / HALLUCINATION ALERT`
-
----
-
-## 5. Lab CI/CD Integration
-
-Integrate `CiteVerify` into your LaTeX or Overleaf GitHub repository to prevent submitting hallucinated or retracted citations in preprint drafts:
-
-```yaml
-name: Verify Citations
-on: [push, pull_request]
-
-jobs:
-  citation-audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npx citeverify scan ./references.bib --strict
-```
+*Expected Status*: `HALLUCINATED (CV002: Error)`
