@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBibtex, parseReferenceLines, parseInput, normalizeDoi, titleSimilarity } from '../src/parser.mjs';
-import { verifyCitation, verifyBatch, formatMarkdown, formatCsv } from '../src/verifier.mjs';
+import { verifyCitation, verifyBatch, formatMarkdown, formatCsv, formatSarif } from '../src/verifier.mjs';
 
 function makeMockFetch(routes) {
   return async (url) => {
@@ -146,4 +146,18 @@ test('verifyCitation returns UNVERIFIABLE (not HALLUCINATED) when all upstream A
   );
   assert.equal(res.verdict, 'UNVERIFIABLE');
   assert.equal(res.severity, 'warning');
+});
+
+test('formatSarif emits valid SARIF 2.1.0 with CV001/CV002 rules', async () => {
+  const mockFetch = makeMockFetch([]);
+  const report = await verifyBatch(
+    [{ id: 'fake1', doi: '10.9999/fake.2026', title: 'Fake Paper', year: 2026 }],
+    { fetchImpl: mockFetch }
+  );
+  const sarif = JSON.parse(formatSarif(report, 'paper.bib'));
+  assert.equal(sarif.version, '2.1.0');
+  assert.equal(sarif.runs[0].tool.driver.name, 'CiteVerify');
+  assert.equal(sarif.runs[0].results.length, 1);
+  assert.equal(sarif.runs[0].results[0].ruleId, 'CV002');
+  assert.equal(sarif.runs[0].results[0].locations[0].physicalLocation.artifactLocation.uri, 'paper.bib');
 });
