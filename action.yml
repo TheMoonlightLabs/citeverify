@@ -1,0 +1,29 @@
+name: 'CiteVerify — Open-Science Citation & Retraction Gate'
+description: 'Verify BibTeX/DOI/PMID/arXiv citations against live Crossref, OpenAlex & Europe PMC APIs and emit SARIF 2.1.0.'
+inputs:
+  file:
+    description: 'Path to .bib or plain-text references file'
+    required: true
+  strict:
+    description: 'Fail CI if any RETRACTED or HALLUCINATED citation is detected'
+    required: false
+    default: 'true'
+  sarif-output:
+    description: 'Optional path to write SARIF 2.1.0 report'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Run CiteVerify
+      shell: bash
+      run: |
+        STRICT_FLAG=""
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          STRICT_FLAG="--strict"
+        fi
+        if [ -n "${{ inputs.sarif-output }}" ]; then
+          node "${{ github.action_path }}/bin/citeverify.mjs" "${{ inputs.file }}" --sarif $STRICT_FLAG > "${{ inputs.sarif-output }}"
+        else
+          node "${{ github.action_path }}/bin/citeverify.mjs" "${{ inputs.file }}" --md $STRICT_FLAG
+        fi
