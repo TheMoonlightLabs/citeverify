@@ -206,3 +206,57 @@ export function formatCsv(report) {
   );
   return [header, ...rows].join('\n');
 }
+
+export function formatSarif(report, artifactUri = 'references.bib') {
+  const ruleMap = {
+    RETRACTED: { id: 'CV001', level: 'error', name: 'RetractedCitation' },
+    HALLUCINATED: { id: 'CV002', level: 'error', name: 'HallucinatedCitation' },
+    METADATA_MISMATCH: { id: 'CV003', level: 'warning', name: 'MetadataMismatch' },
+    UNVERIFIABLE: { id: 'CV004', level: 'warning', name: 'UnverifiableCitation' }
+  };
+
+  const sarifResults = report.results
+    .filter((r) => ruleMap[r.verdict])
+    .map((r) => {
+      const rule = ruleMap[r.verdict];
+      return {
+        ruleId: rule.id,
+        level: rule.level,
+        message: { text: `[${r.id}] ${r.verdict}: ${r.reason}` },
+        locations: [
+          {
+            physicalLocation: {
+              artifactLocation: { uri: artifactUri }
+            }
+          }
+        ]
+      };
+    });
+
+  return JSON.stringify(
+    {
+      $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+      version: '2.1.0',
+      runs: [
+        {
+          tool: {
+            driver: {
+              name: 'CiteVerify',
+              version: '0.2.0',
+              informationUri: 'https://github.com/TheMoonlightLabs/citeverify',
+              rules: [
+                { id: 'CV001', name: 'RetractedCitation', shortDescription: { text: 'Citation refers to an officially retracted publication.' } },
+                { id: 'CV002', name: 'HallucinatedCitation', shortDescription: { text: 'Citation DOI/ID/title could not be found in Crossref, OpenAlex, or Europe PMC.' } },
+                { id: 'CV003', name: 'MetadataMismatch', shortDescription: { text: 'Claimed title or year differs significantly from upstream registry metadata.' } },
+                { id: 'CV004', name: 'UnverifiableCitation', shortDescription: { text: 'Upstream science registries were unreachable during verification.' } }
+              ]
+            }
+          },
+          results: sarifResults
+        }
+      ]
+    },
+    null,
+    2
+  );
+}
