@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>CiteVerify Retraction &amp; Citation Alerts</title>
+    <link>https://themoonlightlabs.github.io/citeverify/</link>
+    <description>Live RSS feed of newly retracted or disputed scientific papers indexed via Crossref, EuropePMC, and OpenAlex.</description>
+    <language>en</language>
+    <generator>PublisherRails v0.1.0</generator>
+    <atom:link href="https://themoonlightlabs.github.io/citeverify/retractions.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>RETRACTED: Sample Fabricated Dataset in IEEE Informatics</title>
+      <link>https://doi.org/10.1109/SAMPLE.2025.1234</link>
+      <guid isPermaLink="true">https://doi.org/10.1109/SAMPLE.2025.1234</guid>
+      <description>Paper retracted due to unreproducible synthetic data and metadata mismatch.</description>
+      <pubDate>Mon, 30 Mar 2026 12:00:00 GMT</pubDate>
+      <category>Retraction</category>
+      <category>Computer Science</category>
+    </item>
+  </channel>
+</rss>
