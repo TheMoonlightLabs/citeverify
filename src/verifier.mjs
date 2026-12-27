@@ -21,6 +21,21 @@ export async function verifyCitation(entry, options = {}) {
   const evidenceUrls = foundSources.map((r) => r.url).filter(Boolean);
 
   if (foundSources.length === 0) {
+    const allNetworkFailed = [cr, oa, epmc].every((r) => r.status === 0 || Boolean(r.error));
+    if (allNetworkFailed) {
+      return {
+        id: entry.id,
+        verdict: 'UNVERIFIABLE',
+        severity: 'warning',
+        reason: 'All upstream registries (Crossref, OpenAlex, Europe PMC) were unreachable (network error/timeout).',
+        input: { doi, pmid, arxiv, title, year },
+        resolved: null,
+        titleSimilarity: 0,
+        sourcesChecked: ['crossref', 'openalex', 'europepmc'],
+        sourcesMatched: [],
+        evidenceUrls: []
+      };
+    }
     return {
       id: entry.id,
       verdict: 'HALLUCINATED',
@@ -129,7 +144,8 @@ export async function verifyBatch(entries, options = {}) {
     retracted: 0,
     hallucinated: 0,
     mismatch: 0,
-    preprint: 0
+    preprint: 0,
+    unverifiable: 0
   };
 
   for (const r of results) {
@@ -138,6 +154,7 @@ export async function verifyBatch(entries, options = {}) {
     else if (r.verdict === 'HALLUCINATED') counts.hallucinated++;
     else if (r.verdict === 'METADATA_MISMATCH') counts.mismatch++;
     else if (r.verdict === 'PREPRINT_ONLY') counts.preprint++;
+    else if (r.verdict === 'UNVERIFIABLE') counts.unverifiable++;
   }
 
   const critical = counts.retracted + counts.hallucinated;
