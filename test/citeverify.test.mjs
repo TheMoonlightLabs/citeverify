@@ -135,3 +135,15 @@ test('verifyBatch produces summary, integrityScore, Markdown and CSV', async () 
   assert.ok(formatMarkdown(report).includes('| `good` | **VERIFIED** |'));
   assert.ok(formatCsv(report).includes('"fake","HALLUCINATED"'));
 });
+
+test('verifyCitation returns UNVERIFIABLE (not HALLUCINATED) when all upstream APIs fail with network error', async () => {
+  const failingFetch = async () => {
+    throw new Error('ECONNREFUSED');
+  };
+  const res = await verifyCitation(
+    { id: 'offline-test', doi: '10.1038/nature12373', title: 'Nanometre-scale thermometry', year: 2013 },
+    { fetchImpl: failingFetch }
+  );
+  assert.equal(res.verdict, 'UNVERIFIABLE');
+  assert.equal(res.severity, 'warning');
+});
