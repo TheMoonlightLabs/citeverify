@@ -1,20 +1,26 @@
 const SAMPLE_INPUT = `10.1038/s41586-020-2649-2
 10.1126/science.abb4557
-10.1016/S0140-6736(97)11096-0`;
+10.1016/S0140-6736(97)11096-0
+10.9999/fake.hallucination.2026`;
 
 const inputEl = document.getElementById("input-text");
 const statusEl = document.getElementById("status-bar");
-const resultsEl = document.getElementById("results");
-const summaryEl = document.getElementById("summary-grid");
+const resultsEl = document.getElementById("results-list") || document.getElementById("results");
+const summaryPillsEl = document.getElementById("summary-pills");
 const btnSample = document.getElementById("btn-sample");
 const btnVerify = document.getElementById("btn-verify");
-const btnExport = document.getElementById("btn-export");
 
-let lastResults = [];
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 function extractDois(text) {
   const regex = /10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/g;
-  const matches = text.match(regex) || [];
+  const matches = String(text || "").match(regex) || [];
   return [...new Set(matches.map((d) => d.replace(/[.,;}\]]+$/, "")))];
 }
 
@@ -53,14 +59,19 @@ async function verifyDoi(doi) {
 }
 
 function renderResults(items) {
-  lastResults = items;
-  summaryEl.hidden = false;
-  document.getElementById("stat-total").textContent = items.length;
-  document.getElementById("stat-ok").textContent = items.filter((i) => i.status === "ok").length;
-  document.getElementById("stat-flagged").textContent = items.filter((i) => i.status === "flagged").length;
-  document.getElementById("stat-missing").textContent = items.filter((i) => i.status === "missing").length;
-  btnExport.disabled = items.length === 0;
+  const okCount = items.filter((i) => i.status === "ok").length;
+  const flaggedCount = items.filter((i) => i.status === "flagged").length;
+  const missingCount = items.filter((i) => i.status === "missing").length;
 
+  if (summaryPillsEl) {
+    summaryPillsEl.innerHTML = `
+      <span class="pill ok">Verified: ${okCount}</span>
+      <span class="pill warn">Retracted: ${flaggedCount}</span>
+      <span class="pill err">Not Found: ${missingCount}</span>
+    `;
+  }
+
+  if (!resultsEl) return;
   resultsEl.innerHTML = items
     .map((item) => {
       const pillClass = item.status === "ok" ? "ok" : item.status === "flagged" ? "warn" : "err";
@@ -69,9 +80,9 @@ function renderResults(items) {
         <article class="result-card">
           <div class="result-top">
             <div>
-              <h3 class="result-title">${item.title}</h3>
+              <h3 class="result-title">${escapeHtml(item.title)}</h3>
               <div class="result-meta">
-                DOI: <code>${item.doi}</code> · ${item.venue} (${item.year}) · Citations: <strong>${item.citations}</strong>
+                DOI: <code>${escapeHtml(item.doi)}</code> · ${escapeHtml(item.venue)} (${escapeHtml(item.year)}) · Citations: <strong>${Number(item.citations) || 0}</strong>
               </div>
             </div>
             <span class="pill ${pillClass}">${pillText}</span>
@@ -81,28 +92,24 @@ function renderResults(items) {
     .join("");
 }
 
-btnSample.addEventListener("click", () => {
-  inputEl.value = SAMPLE_INPUT;
-});
+if (btnSample && inputEl) {
+  btnSample.addEventListener("click", () => {
+    inputEl.value = SAMPLE_INPUT;
+  });
+}
 
-btnVerify.addEventListener("click", async () => {
-  const dois = extractDois(inputEl.value);
-  if (dois.length === 0) {
-    statusEl.textContent = "No valid DOIs found. Paste at least one DOI (e.g. 10.1038/s41586-020-2649-2).";
-    return;
-  }
-  btnVerify.disabled = true;
-  statusEl.textContent = `Verifying ${dois.length} DOI(s) against live Crossref & OpenAlex APIs...`;
-  const results = await Promise.all(dois.map(verifyDoi));
-  renderResults(results);
-  statusEl.textContent = `Done. Verified ${dois.length} DOI(s).`;
-  btnVerify.disabled = false;
-});
-
-btnExport.addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(lastResults, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "citeverify-report.json";
-  a.click();
-});
+if (btnVerify && inputEl && statusEl) {
+  btnVerify.addEventListener("click", async () => {
+    const dois = extractDois(inputEl.value);
+    if (dois.length === 0) {
+      statusEl.textContent = "No valid DOIs found. Paste at least one DOI (e.g. 10.1038/s41586-020-2649-2).";
+      return;
+    }
+    btnVerify.disabled = true;
+    statusEl.textContent = `Verifying ${dois.length} DOI(s) against live Crossref & OpenAlex APIs...`;
+    const results = await Promise.all(dois.map(verifyDoi));
+    renderResults(results);
+    statusEl.textContent = `Done. Verified ${dois.length} DOI(s).`;
+    btnVerify.disabled = false;
+  });
+}
