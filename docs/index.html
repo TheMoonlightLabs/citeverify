@@ -4,6 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CiteVerify — Live Citation &amp; Retraction Verifier</title>
+  <meta name="description" content="Zero-signup open-science BibTeX, DOI, PMID &amp; arXiv citation verifier backed by live Crossref, OpenAlex &amp; Europe PMC APIs." />
+
+  <!-- OpenGraph / Twitter Cards (via PublisherRails) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://themoonlightlabs.github.io/citeverify/" />
+  <meta property="og:title" content="CiteVerify: Live Citation &amp; Retraction Verifier" />
+  <meta property="og:description" content="Zero-Signup BibTeX, DOI &amp; Live Retraction Status Verification via Crossref &amp; OpenAlex." />
+  <meta property="og:image" content="https://themoonlightlabs.github.io/citeverify/og-card.svg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CiteVerify: Live Citation &amp; Retraction Verifier" />
+  <meta name="twitter:description" content="Zero-Signup BibTeX, DOI &amp; Live Retraction Status Verification via Crossref &amp; OpenAlex." />
+  <meta name="twitter:image" content="https://themoonlightlabs.github.io/citeverify/og-card.svg" />
+  <link rel="alternate" type="application/rss+xml" title="CiteVerify Retraction Alerts" href="https://themoonlightlabs.github.io/citeverify/retractions.xml" />
+
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -29,20 +45,13 @@
       <div class="status-bar" id="status-bar">Ready. Queries live Crossref &amp; OpenAlex APIs directly from your browser.</div>
     </section>
 
-    <section class="summary-grid" id="summary-grid" hidden>
-      <div class="stat-card"><span class="label">Total DOIs</span><strong id="stat-total">0</strong></div>
-      <div class="stat-card ok"><span class="label">Verified</span><strong id="stat-ok">0</strong></div>
-      <div class="stat-card warn"><span class="label">Retracted / Flagged</span><strong id="stat-flagged">0</strong></div>
-      <div class="stat-card err"><span class="label">Not Found</span><strong id="stat-missing">0</strong></div>
-    </section>
-
     <section class="panel results-panel">
       <div class="panel-header">
         <h2>Verification Results</h2>
-        <button id="btn-export" class="btn secondary" type="button" disabled>Export JSON</button>
+        <div class="summary-pills" id="summary-pills"></div>
       </div>
-      <div id="results" class="results-list">
-        <div class="empty-state">Paste one or more DOIs or BibTeX entries above and click <strong>Verify Citations</strong>.</div>
+      <div id="results-list" class="results-list">
+        <p class="empty-state">No citations checked yet. Click "Load Sample" to try verified, retracted, and hallucinated test cases.</p>
       </div>
     </section>
   </main>
