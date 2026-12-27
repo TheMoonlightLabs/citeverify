@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteVerify — Live Citation &amp; Retraction Verifier</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>CiteVerify</h1>
+      <span class="badge">Zero-Signup · Client-Side</span>
+    </div>
+    <p class="subtitle">Live Crossref &amp; OpenAlex DOI, Retraction &amp; Citation Verifier</p>
+  </header>
+
+  <main class="container">
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <h2>Paste DOIs or BibTeX</h2>
+        <div class="actions">
+          <button id="btn-sample" class="btn secondary" type="button">Load Sample</button>
+          <button id="btn-verify" class="btn primary" type="button">Verify Citations</button>
+        </div>
+      </div>
+      <textarea id="input-text" rows="7" placeholder="Paste DOIs (e.g. 10.1038/s41586-020-2649-2) or BibTeX entries..."></textarea>
+      <div class="status-bar" id="status-bar">Ready. Queries live Crossref &amp; OpenAlex APIs directly from your browser.</div>
+    </section>
+
+    <section class="summary-grid" id="summary-grid" hidden>
+      <div class="stat-card"><span class="label">Total DOIs</span><strong id="stat-total">0</strong></div>
+      <div class="stat-card ok"><span class="label">Verified</span><strong id="stat-ok">0</strong></div>
+      <div class="stat-card warn"><span class="label">Retracted / Flagged</span><strong id="stat-flagged">0</strong></div>
+      <div class="stat-card err"><span class="label">Not Found</span><strong id="stat-missing">0</strong></div>
+    </section>
+
+    <section class="panel results-panel">
+      <div class="panel-header">
+        <h2>Verification Results</h2>
+        <button id="btn-export" class="btn secondary" type="button" disabled>Export JSON</button>
+      </div>
+      <div id="results" class="results-list">
+        <div class="empty-state">Paste one or more DOIs or BibTeX entries above and click <strong>Verify Citations</strong>.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
